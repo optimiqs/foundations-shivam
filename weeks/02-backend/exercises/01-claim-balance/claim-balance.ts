@@ -1,3 +1,5 @@
+import { stat } from "node:fs";
+
 /**
  * Claim balance  ·  Easy
  *
@@ -41,6 +43,57 @@ export interface ClaimBalance {
   status: ClaimStatus;
 }
 
-export function claimBalance(_claim: Claim): ClaimBalance {
-  throw new Error("Not implemented");
+function totalMoney(items: Money[]): number{
+  let total = 0;
+
+  for (const item of items) {
+    const { amountCents } = item;
+
+    if (!Number.isInteger(amountCents) || amountCents < 0) {
+      throw new RangeError("Amounts must be non-negative and valid whole cents");
+    }
+
+    total += amountCents;
+  }
+  return total;
 }
+
+export function claimBalance(_claim: Claim): ClaimBalance {
+  const chargedCents = totalMoney(_claim.lines);
+  const paidCents = totalMoney(_claim.payments);
+  const adjustedCents = totalMoney(_claim.adjustments)
+  const balanceCents = chargedCents - paidCents - adjustedCents;
+
+  let status: ClaimStatus;
+
+  if (balanceCents < 0) {
+    status = "OVERPAID";
+  } else if (balanceCents === 0) {
+    status = "PAID";
+  } else if (paidCents === 0 && adjustedCents === 0) {
+    status = "UNPAID";
+  } else {
+    status = "PARTIALLY_PAID";
+  }
+
+
+  return {
+    chargedCents,
+    paidCents,
+    adjustedCents,
+    balanceCents,
+    status,
+  };
+}
+
+
+
+
+/*
+- claim is a bill -> insurer with fields considering
+ 1. charge line,
+ 2. payments,
+ 3. adjustments
+
+- need to create a claimbalance function which can read this balance by factoring the charged amt, with paid and adjusted.
+*/
