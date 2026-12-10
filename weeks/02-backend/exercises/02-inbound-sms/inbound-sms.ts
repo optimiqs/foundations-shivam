@@ -20,6 +20,8 @@
  * Check your answer:  pnpm learn   or   pnpm test inbound-sms
  * Stuck? Open HINTS.md in this folder, one hint at a time.
  */
+
+import * as z from "zod";
 export interface InboundSms {
   messageId: string;
   from: string;
@@ -35,5 +37,20 @@ export class InvalidWebhookError extends Error {
 }
 
 export function parseInboundSms(_input: unknown): InboundSms {
-  throw new Error("Not implemented");
+  const smsSchema = z.object({
+    messageId: z.string().min(1),
+    from: z.string().regex(/^\+1\d{10}$/),
+    to: z.string().regex(/^\+1\d{10}$/),
+    body: z.string().trim().max(1600),
+    receivedAt: z.iso.datetime().transform((value) => new Date(value))
+  })
+
+  const result = smsSchema.safeParse(_input);
+
+  if (!result.success) {
+    throw new InvalidWebhookError(
+      String(result.error.issues[0]?.path[0] ?? "input")
+    );
+  }
+  return result.data
 }
