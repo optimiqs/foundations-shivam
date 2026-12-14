@@ -34,21 +34,60 @@ export class NotesStore {
   constructor(
     private readonly newId: () => string,
     private readonly now: () => Date,
-  ) {}
+    private notes = new Map<string, Note>()
+  ) { }
+
+  private copy(note: Note): Note {
+      return {
+        ...note,
+        createdAt: new Date(note.createdAt.getTime()),
+      };
+    }
 
   create(_organizationId: string, _patientId: string, _text: string): Note {
-    throw new Error("Not implemented");
+    const note: Note = {
+      id: this.newId(),
+      organizationId: _organizationId,
+      patientId: _patientId,
+      text: _text,
+      createdAt: this.now()
+    };
+
+    this.notes.set(note.id, note);
+    return this.copy(note);
   }
 
   get(_organizationId: string, _id: string): Note | undefined {
-    throw new Error("Not implemented");
+    const note = this.notes.get(_id);
+
+    if (!note || note.organizationId !== _organizationId) {
+      return undefined;
+    }
+    return this.copy(note);
   }
 
   listForPatient(_organizationId: string, _patientId: string): Note[] {
-    throw new Error("Not implemented");
+    const patientNotes: Note[] = [];
+
+      for (const note of this.notes.values()) {
+        if (note.organizationId === _organizationId &&
+            note.patientId === _patientId) {
+          patientNotes.push(this.copy(note));
+        }
+      }
+
+      patientNotes.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+
+      return patientNotes;
   }
 
   delete(_organizationId: string, _id: string): boolean {
-    throw new Error("Not implemented");
+    const note = this.notes.get(_id);
+
+        if (!note || note.organizationId !== _organizationId) {
+          return false;
+        }
+
+        return this.notes.delete(_id);
+      }
   }
-}
