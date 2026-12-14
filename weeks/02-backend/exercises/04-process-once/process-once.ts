@@ -25,9 +25,20 @@ export interface Event<T> {
 }
 
 export class OnceProcessor<T> {
+  private readonly runs = new Map<string, Promise<string>>();
+
   constructor(private readonly handler: (event: Event<T>) => Promise<string>) {}
 
   process(_event: Event<T>): Promise<string> {
-    throw new Error("Not implemented");
+    const savedRun = this.runs.get(_event.id);
+        if (savedRun) return savedRun;
+
+        const run = this.handler(_event);
+        this.runs.set(_event.id, run);
+
+        return run.catch(error => {
+          this.runs.delete(_event.id);
+          throw error;
+        });
   }
 }
