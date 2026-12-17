@@ -21,5 +21,18 @@
  * Stuck? Open HINTS.md in this folder, one hint at a time.
  */
 export function wordCount(text: string): Record<string, number> {
-  throw new Error("Not implemented");
+  const result: Record<string, number> = {};
+
+  const lowered_text = text.toLowerCase();
+
+  const words = lowered_text.match(/[a-z0-9]+('[a-z0-9]+)*/g) || [];
+  for (const word of words) {
+    if (result[word] === undefined) {
+      result[word] = 1;
+    } else {
+      result[word] += 1;
+    }
+  }
+  return result
 }
+
