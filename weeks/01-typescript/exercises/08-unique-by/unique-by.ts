@@ -17,5 +17,18 @@
  * Stuck? Open HINTS.md in this folder, one hint at a time.
  */
 export function uniqueBy<T>(items: T[], key: (item: T) => string): T[] {
-  throw new Error("Not implemented");
+  const result: T[] = [];
+  const keysSeen = new Set<string>();
+
+  for (const item of items) {
+    const itemKey = key(item);
+
+    // Only keep the first item with each key
+    if (!keysSeen.has(itemKey)) {
+      keysSeen.add(itemKey);
+      result.push(item);
+    }
+  }
+
+  return result;
 }
