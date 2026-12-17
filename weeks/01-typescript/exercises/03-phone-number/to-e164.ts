@@ -22,5 +22,19 @@
  * Stuck? Open HINTS.md in this folder, one hint at a time.
  */
 export function toE164(input: string): string | null {
-  throw new Error("Not implemented");
+  // Keep only the digits from the input
+  const digits = input.replace(/\D/g, "");
+
+  // A 10-digit number needs "+1" at the front
+  if (digits.length === 10) {
+    return "+1" + digits;
+  }
+
+  // An 11-digit number is valid if it starts with 1
+  if (digits.length === 11 && digits[0] === "1") {
+    return "+" + digits;
+  }
+
+  // number doesn't match either valid format
+  return null;
 }
