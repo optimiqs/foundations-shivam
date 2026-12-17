@@ -20,5 +20,20 @@
  * Stuck? Open HINTS.md in this folder, one hint at a time.
  */
 export async function retry<T>(task: () => Promise<T>, attempts: number): Promise<T> {
-  throw new Error("Not implemented");
+  if (attempts < 1) {
+    throw new RangeError("There must be at least one attempt");
+  }
+
+  let lastError: unknown;
+
+  // running the task the requested number of times
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      return await task();
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  throw lastError;
 }
