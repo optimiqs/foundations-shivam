@@ -32,5 +32,59 @@ export interface Appointment {
 export type ParseResult = { ok: true; value: Appointment } | { ok: false; error: string };
 
 export function parseAppointment(input: unknown): ParseResult {
-  throw new Error("Not implemented");
+  // Check that the input is an object
+  if (typeof input !== "object" || input === null || Array.isArray(input)) {
+    return { ok: false, error: "input must be an object" };
+  }
+
+  // Now check the fields inside the object
+  const appointmentInfo = input as Record<string, unknown>;
+
+  if (
+    typeof appointmentInfo.id !== "string" ||
+    appointmentInfo.id.trim() === ""
+  ) {
+    return { ok: false, error: "id must be a non-empty string" };
+  }
+
+  if (
+    typeof appointmentInfo.patientName !== "string" ||
+    appointmentInfo.patientName.trim() === ""
+  ) {
+    return { ok: false, error: "patientName must be a non-empty string" };
+  }
+
+  if (typeof appointmentInfo.startsAt !== "string") {
+    return { ok: false, error: "startsAt must be a valid date string" };
+  }
+
+  // Turn the date string into a Date
+  const appointmentDate = new Date(appointmentInfo.startsAt);
+
+  if (Number.isNaN(appointmentDate.getTime())) {
+    return { ok: false, error: "startsAt must be a valid date string" };
+  }
+
+  if (
+    typeof appointmentInfo.durationMinutes !== "number" ||
+    !Number.isInteger(appointmentInfo.durationMinutes) ||
+    appointmentInfo.durationMinutes < 5 ||
+    appointmentInfo.durationMinutes > 240
+  ) {
+    return {
+      ok: false,
+      error: "durationMinutes must be a whole number from 5 to 240",
+    };
+  }
+
+  // All the fields are valid, so return the appointment
+  return {
+    ok: true,
+    value: {
+      id: appointmentInfo.id,
+      patientName: appointmentInfo.patientName,
+      startsAt: appointmentDate,
+      durationMinutes: appointmentInfo.durationMinutes,
+    },
+  };
 }
