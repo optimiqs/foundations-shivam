@@ -20,5 +20,24 @@
  * Stuck? Open HINTS.md in this folder, one hint at a time.
  */
 export function sumOfEvens(numbers: number[]): number {
-  throw new Error("Not implemented");
+
+    const filtered_number = numbers.filter(n => n % 2 === 0)
+
+    const sum_of_filtered_number = filtered_number.reduce((total, n) => (total + n), 0)
+
+    return sum_of_filtered_number
+  // throw new Error("Not implemented");
 }
+
+
+
+
+/*
+-> for loop which will iterate over numbers
+
+-> filtering even numbers 
+ 
+-> adding them and then return it
+
+
+*/
