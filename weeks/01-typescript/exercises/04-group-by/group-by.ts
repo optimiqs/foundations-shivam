@@ -19,5 +19,21 @@
  * Stuck? Open HINTS.md in this folder, one hint at a time.
  */
 export function groupBy<T>(items: T[], key: (item: T) => string): Record<string, T[]> {
-  throw new Error("Not implemented");
+  // object to hold the groups
+  const result: Record<string, T[]> = {};
+
+  // Look at each item one at a time
+  for (const item of items) {
+    const groupName = key(item);
+
+    // Make an empty group the first time after seeing this key
+    if (result[groupName] === undefined) {
+      result[groupName] = [];
+    }
+
+    // Adding the item to its group
+    result[groupName].push(item);
+  }
+
+  return result;
 }
